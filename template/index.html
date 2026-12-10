@@ -1,276 +1,479 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
     <title>THG Artifacts</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-KyZXEAg3QhqLMpG8r+8fhAXLRk2vvoC2f3B09zVXn8CA5QIVfZOJ3BCsw2P0p/We" crossorigin="anonymous">
-    <link href="https://cdn.datatables.net/1.11.0/css/jquery.dataTables.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
     <style>
         :root {
-            --bs-body-bg: #202428
+            --bg: #0d0f12;
+            --surface: #15181d;
+            --surface-2: #1b1f25;
+            --surface-3: #242931;
+            --border: #252a32;
+            --border-strong: #353b46;
+            --text: #e7e9ec;
+            --text-2: #a7aeb8;
+            --text-3: #6f7782;
+            --accent: #3d7fff;
+            --accent-hover: #5a92ff;
+            --dev: #82adff;
+            --dev-bg: rgba(130, 173, 255, .12);
+            --qa: #f0b35a;
+            --qa-bg: rgba(240, 179, 90, .12);
+            --pub: #7fd18d;
+            --pub-bg: rgba(127, 209, 141, .12);
+            --etc: #c3a6ff;
+            --etc-bg: rgba(195, 166, 255, .12);
+            --radius: 12px;
+            --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", "Malgun Gothic", sans-serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
         }
 
-        body {
-            font: var(--bs-font-sans-serif);
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; color: inherit; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+        svg { flex-shrink: 0; }
+
+        /* ---------- top bar ---------- */
+        .topbar { position: sticky; top: 0; z-index: 10; background: rgba(13, 15, 18, .86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+        .topbar-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; gap: 32px; }
+        .brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+        .brand img { height: 13px; width: auto; }
+        .brand span { color: var(--text-3); font-size: 13px; font-weight: 600; padding-left: 12px; border-left: 1px solid var(--border-strong); }
+        .tabs { display: flex; gap: 2px; height: 100%; }
+        .tab { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 12px; height: 100%; border: 0; background: none; color: var(--text-2); font-weight: 500; cursor: pointer; white-space: nowrap; }
+        .tab:hover { color: var(--text); }
+        .tab[aria-selected="true"] { color: var(--text); font-weight: 600; }
+        .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
+        .tab .count { font-size: 11px; font-weight: 600; color: var(--text-3); background: var(--surface-3); padding: 0 6px; border-radius: 99px; }
+        .updated { margin-left: auto; font-size: 12px; color: var(--text-3); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+        .updated::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--pub); }
+
+        main { max-width: 1280px; margin: 0 auto; padding: 32px 24px 72px; }
+
+        /* ---------- shared ---------- */
+        .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--etc); background: var(--etc-bg); }
+        .badge.dev { color: var(--dev); background: var(--dev-bg); }
+        .badge.qa { color: var(--qa); background: var(--qa-bg); }
+        .badge.pub { color: var(--pub); background: var(--pub-bg); }
+        .chip { font: 500 11px/18px var(--mono); color: var(--text-2); background: var(--surface-3); padding: 0 6px; border-radius: 4px; }
+        .tag { font-size: 11px; font-weight: 600; color: var(--qa); border: 1px solid rgba(240, 179, 90, .35); padding: 0 6px; border-radius: 99px; line-height: 18px; }
+        .muted { color: var(--text-3); }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; transition: background .15s; }
+        .btn:hover { background: var(--accent-hover); }
+        .btn svg { width: 15px; height: 15px; }
+        .btn-icon { width: 32px; padding: 0; background: var(--surface-3); color: var(--text); }
+        .btn-icon:hover { background: var(--accent); color: #fff; }
+
+        /* ---------- latest ---------- */
+        .project + .project { margin-top: 40px; }
+        .project-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+        .project-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+        .project-head .muted { font-size: 13px; }
+        .lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+        .lane { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+        .lane-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+        .lane-head .muted { font-size: 12px; }
+        .lane-empty { margin: 0; padding: 24px 16px; color: var(--text-3); font-size: 13px; text-align: center; }
+        .build { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "store action" "version action" "meta action"; column-gap: 12px; padding: 14px 16px; }
+        .build + .build { border-top: 1px solid var(--border); }
+        .build-store { grid-area: store; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+        .build-version { grid-area: version; font-size: 20px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+        .build-version small { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--text-3); letter-spacing: 0; }
+        .build-meta { grid-area: meta; font-size: 12px; color: var(--text-3); }
+        .build-action { grid-area: action; align-self: center; }
+        .build.stale .build-version, .build.stale .build-store { color: var(--text-3); }
+        .build.stale .btn { background: var(--surface-3); color: var(--text-2); }
+        .build.stale .btn:hover { background: var(--accent); color: #fff; }
+
+        /* ---------- archive ---------- */
+        .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+        .search { position: relative; flex: 1 1 280px; max-width: 420px; }
+        .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-3); pointer-events: none; }
+        .search input { width: 100%; height: 36px; padding: 0 36px 0 34px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font: inherit; }
+        .search input::placeholder { color: var(--text-3); }
+        .search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(61, 127, 255, .2); }
+        .search kbd { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font: 11px var(--mono); color: var(--text-3); border: 1px solid var(--border-strong); border-radius: 4px; padding: 0 5px; }
+        .seg { display: inline-flex; padding: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+        .seg button { height: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--text-2); font-size: 13px; cursor: pointer; white-space: nowrap; }
+        .seg button:hover { color: var(--text); }
+        .seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text); font-weight: 600; }
+        .result-count { margin-left: auto; font-size: 13px; color: var(--text-3); }
+        .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: clip; }
+        table { width: 100%; border-collapse: collapse; }
+        th { position: sticky; top: 56px; z-index: 1; padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border); color: var(--text-3); font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
+        th[data-sort] { cursor: pointer; user-select: none; }
+        th[data-sort]:hover { color: var(--text); }
+        th[aria-sort] { color: var(--text); }
+        th[aria-sort="ascending"]::after { content: " ↑"; }
+        th[aria-sort="descending"]::after { content: " ↓"; }
+        td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: var(--surface-2); }
+        td small { display: block; font-size: 12px; color: var(--text-3); }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .c-when, .c-ver, .c-size { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .c-file { max-width: 0; width: 34%; }
+        .c-file > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--mono); color: var(--text-2); }
+        .c-dl { width: 1%; }
+        .empty { padding: 48px 16px; text-align: center; color: var(--text-3); }
+        .more { display: flex; justify-content: center; margin-top: 16px; }
+        .more button { height: 36px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text-2); cursor: pointer; }
+        .more button:hover { color: var(--text); border-color: var(--text-3); }
+
+        /* ---------- links ---------- */
+        .link-group + .link-group { margin-top: 32px; }
+        .link-group h3 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--text-3); }
+        .link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+        .link-card { display: flex; flex-direction: column; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); transition: border-color .15s, background .15s; }
+        .link-card:hover { background: var(--surface-2); border-color: var(--border-strong); }
+        .link-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; }
+        .link-name svg { width: 14px; height: 14px; color: var(--text-3); transition: color .15s, transform .15s; }
+        .link-card:hover .link-name svg { color: var(--text); transform: translate(1px, -1px); }
+        .link-desc { margin-top: 2px; font-size: 13px; color: var(--text-2); }
+        .link-host { margin-top: 10px; font: 11px var(--mono); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* ---------- mobile ---------- */
+        @media (max-width: 760px) {
+            .topbar-inner { padding: 0 16px; gap: 12px; }
+            .brand span, .updated { display: none; }
+            .tabs { margin-left: auto; }
+            .tab { padding: 0 10px; }
+            .tab::after { left: 10px !important; right: 10px !important; }
+            main { padding: 20px 16px 56px; }
+            .lanes { grid-template-columns: 1fr; }
+            .toolbar .seg { max-width: 100%; overflow-x: auto; }
+            .search { max-width: none; flex-basis: 100%; }
+            .search kbd { display: none; }
+            .result-count { margin-left: 0; width: 100%; }
+            thead { display: none; }
+            table, tbody { display: block; }
+            tbody tr { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 12px 60px 12px 14px; border-bottom: 1px solid var(--border); }
+            tbody tr:last-child { border-bottom: 0; }
+            td { padding: 0; border: 0 !important; }
+            td small { display: inline; margin-left: 4px; }
+            .c-srv { order: 1; } .c-proj { order: 2; font-weight: 600; } .c-store { order: 3; color: var(--text-2); }
+            .c-store small { display: none; }
+            .c-ver { order: 4; flex-basis: 100%; } .c-file { order: 5; flex-basis: 100%; min-width: 0; max-width: 100%; width: auto; overflow: hidden; }
+            .c-when { order: 6; font-size: 12px; color: var(--text-3); } .c-size { order: 7; font-size: 12px; color: var(--text-3); }
+            .c-size::before { content: "· "; }
+            .c-dl { position: absolute; top: 12px; right: 14px; width: auto; }
+            .empty { flex-basis: 100%; }
         }
     </style>
-
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-U1DAWAznBHeqEIlVSCgzq+c9gqGAJn5c/t99JyeKa9xxaYpSvHU5awsuZVVFIhvj"
-        crossorigin="anonymous"></script>
-
-    <script src="https://cdn.datatables.net/1.11.0/js/jquery.dataTables.min.js"></script>
-    <script src="js/moment.2.29.1.min.js"></script>
 </head>
 
 <body>
-    <div class="container">
-        <div class="row">
-            <div class="card bg-dark text-white">
-                <div class="card-header">
-                    <img src="img/ci.png" class="rounded img-fluid mx-auto d-block" alt="...">
-                </div>
-                <div class="card-body">
-                    <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-bookmark-tab" data-bs-toggle="pill" data-bs-target="#pills-bookmark" type="button" role="tab" aria-controls="pills-bookmark" aria-selected="true">Bookmark</button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-champs-apks-tab" data-bs-toggle="pill" data-bs-target="#pills-champs-apks" type="button" role="tab" aria-controls="pills-champs-apks" aria-selected="true">Champs-APK</button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-golf-apks-tab" data-bs-toggle="pill" data-bs-target="#pills-golf-apks" type="button" role="tab" aria-controls="pills-golf-apks" aria-selected="true">Golf-APK</button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-artifact-tab" data-bs-toggle="pill" data-bs-target="#pills-artifact" type="button" role="tab" aria-controls="pills-artifact" aria-selected="false">Archives</button>
-                        </li>
-                    </ul>
-                </div>
-                <div class="card-footer">
-                    <div class="tab-content" id="pills-tabContent">
-                        <div class="tab-pane fade" id="pills-bookmark" role="tabpanel" aria-labelledby="pills-bookmark-tab">
-                            <div style="overflow:auto">
-                                <table id="tblBookmark" class="table table-dark table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Index</th>
-                                            <th scope="col">Name</th>
-                                            <th scope="col">Description</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div class="tab-pane fade" id="pills-champs-apks" role="tabpanel" aria-labelledby="pills-champs-apks-tab">
-                            <div style="overflow:auto">
-                                <table id="tblChampsApks" class="table table-dark table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Date</th>
-                                            <th scope="col">Project</th>
-                                            <th scope="col">Store</th>
-                                            <th scope="col">Server</th>
-                                            <th scope="col">Version</th>
-                                            <th scope="col">BuildNumber</th>
-                                            <th scope="col">Name</th>
-                                            <th scope="col">Size</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div class="tab-pane fade" id="pills-golf-apks" role="tabpanel" aria-labelledby="pills-golf-apks-tab">
-                            <div style="overflow:auto">
-                                <table id="tblGolfApks" class="table table-dark table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Date</th>
-                                            <th scope="col">Project</th>
-                                            <th scope="col">Store</th>
-                                            <th scope="col">Server</th>
-                                            <th scope="col">Version</th>
-                                            <th scope="col">BuildNumber</th>
-                                            <th scope="col">Name</th>
-                                            <th scope="col">Size</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div class="tab-pane fade" id="pills-artifact" role="tabpanel" aria-labelledby="pills-artifact-tab">
-                            <div style="overflow:auto">
-                                <table id="tblArchive" class="table table-dark table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Date</th>
-                                            <th scope="col">Project</th>
-                                            <th scope="col">Store</th>
-                                            <th scope="col">Server</th>
-                                            <th scope="col">Version</th>
-                                            <th scope="col">BuildNumber</th>
-                                            <th scope="col">Name</th>
-                                            <th scope="col">Size</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand"><img src="img/ci.png" alt="TWOHANDS"><span>Artifacts</span></div>
+            <nav class="tabs" role="tablist">
+                <button class="tab" role="tab" id="tab-latest" aria-controls="panel-latest" data-tab="latest">최신 빌드</button>
+                <button class="tab" role="tab" id="tab-archive" aria-controls="panel-archive" data-tab="archive">아카이브 <span class="count" id="archive-count"></span></button>
+                <button class="tab" role="tab" id="tab-links" aria-controls="panel-links" data-tab="links">바로가기</button>
+            </nav>
+            <div class="updated" id="updated"></div>
+        </div>
+    </header>
+
+    <main>
+        <section class="panel" id="panel-latest" role="tabpanel" aria-labelledby="tab-latest" hidden></section>
+
+        <section class="panel" id="panel-archive" role="tabpanel" aria-labelledby="tab-archive" hidden>
+            <div class="toolbar">
+                <label class="search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    <input id="q" type="search" placeholder="파일명, 버전, 빌드 번호 검색" autocomplete="off">
+                    <kbd>/</kbd>
+                </label>
+                <div class="seg" data-filter="project"></div>
+                <div class="seg" data-filter="server"></div>
+                <div class="seg" data-filter="platform"></div>
+                <span class="result-count" id="result-count"></span>
             </div>
-        </div>
-        <div class="row">
-            <p class="text-secondary text-end font-monospace"><em>{{last-updated}}</em></p>
-        </div>
-    </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-sort="date">날짜</th>
+                            <th>프로젝트</th>
+                            <th>서버</th>
+                            <th>스토어</th>
+                            <th data-sort="version">버전</th>
+                            <th>파일</th>
+                            <th class="num" data-sort="size">크기</th>
+                            <th><span hidden>다운로드</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="archive-rows"></tbody>
+                </table>
+            </div>
+            <div class="more" id="more" hidden><button type="button"></button></div>
+        </section>
+
+        <section class="panel" id="panel-links" role="tabpanel" aria-labelledby="tab-links" hidden></section>
+    </main>
 </body>
 
 <script>
-
-    const tabs = ['pills-bookmark', 'pills-apks', 'pills-artifact'];
 
     {{bookmark}}
     {{champsApksList}}
     {{golfApksList}}
     {{archiveApksList}}
+    const lastUpdated = '{{last-updated}}';
 
-    const tblBookmark = $('#tblBookmark').DataTable({
-        searching: false,
-        lengthChange: false,
-        select: true,
-        ordering: true,
-        autoWidth: false,
-        paging: false,
-        order: [[ 0, 'asc' ]],
-        columnDefs: [{ targets: [ 0 ], visible: false }]
-    });
+    const SERVER_ORDER = ['dev', 'qa', 'pub'];
+    const STORE_ORDER = ['PlayStore', 'OneStore', 'AppStore', 'Steam'];
+    const STALE_DAYS = 14;
+    const PAGE_SIZE = 50;
+    const TABS = ['latest', 'archive', 'links'];
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-    const tblChampsApks = $('#tblChampsApks').DataTable({
-        searching: false,
-        lengthChange: false,
-        select: true,
-        ordering: true,
-        autoWidth: false,
-        paging: false,
-        order: [[ 0, 'desc' ]]
-    });
+    const ICON = {
+        download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
+        external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>'
+    };
 
-    const tblGolfApks = $('#tblGolfApks').DataTable({
-        searching: false,
-        lengthChange: false,
-        select: true,
-        ordering: true,
-        autoWidth: false,
-        paging: false,
-        order: [[ 0, 'desc' ]]
-    });
+    const $ = (sel) => document.querySelector(sel);
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const key = (v) => String(v ?? '').toLowerCase();
+    const serverLabel = (s) => key(s) === 'qa' ? 'QA' : (s || '-');
+    const byOrder = (order, v) => { const i = order.indexOf(v); return i < 0 ? order.length : i; };
 
-    const tblArchive = $('#tblArchive').DataTable({
-        searching: false,
-        lengthChange: false,
-        select: true,
-        ordering: true,
-        autoWidth: false,
-        order: [[ 0, 'desc' ]]
-    });
-
-    let storage = window.sessionStorage;
-
-    $(document).ready(function() {
-
-        activeTab(storage.latestTab);
-        console.log(`latestTab: ${storage.latestTab}`);
-        refresh();
-    });
-
-    $('#pills-bookmark-tab').on('click', () => {
-
-        storage.latestTab = 'pills-bookmark';
-        console.log('click pills-bookmark');
-    });
-
-    $('#pills-champs-apks-tab').on('click', () => {
-
-        storage.latestTab = 'pills-champs-apks';
-        console.log('click pills-champs-apks');
-    });
-
-    $('#pills-golf-apks-tab').on('click', () => {
-
-        storage.latestTab = 'pills-golf-apks';
-        console.log('click pills-golf-apks');
-    });
-
-    $('#pills-artifact-tab').on('click', () => {
-
-        storage.latestTab = 'pills-artifact';
-        console.log('click pills-artifact');
-    });
-
-    async function refresh() {
-
-        tblBookmark.clear();
-        bookmark.forEach((x, i) => {
-            tblBookmark.row.add([
-                i,
-                `<a href="${x.link}" class="btn btn-primary btn-sm" role="button" target="_self">${x.name}</a>`,
-                x.desc
-            ]);
-            tblBookmark.draw();
-        });
-
-        refreshPaks(tblChampsApks, champsApksList, 'Download');
-        refreshPaks(tblGolfApks, golfApksList, 'Download');
-        refreshPaks(tblArchive, archiveApksList);
+    // ---------- format ----------
+    function fmtSize(bytes) {
+        if (!bytes) return '-';
+        const mb = bytes / 1024 / 1024;
+        return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${Math.max(1, Math.round(mb))} MB`;
     }
 
-    function refreshPaks(table, list, text = null) {
+    const dtf = new Intl.DateTimeFormat('sv-SE', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const fmtDate = (d) => dtf.format(new Date(d));
+    const rtf = new Intl.RelativeTimeFormat('ko', { numeric: 'auto' });
+    const ageDays = (d) => (Date.now() - new Date(d)) / 86400000;
 
-        table.clear();
+    function timeAgo(d) {
+        const sec = (new Date(d) - Date.now()) / 1000;
+        for (const [unit, s] of [['year', 31536000], ['month', 2592000], ['day', 86400], ['hour', 3600], ['minute', 60]]) {
+            if (Math.abs(sec) >= s) return rtf.format(Math.round(sec / s), unit);
+        }
+        return '방금 전';
+    }
 
-        list.forEach((file) => {
+    const timeTag = (d, text = timeAgo(d)) => `<time datetime="${esc(d)}" title="${esc(fmtDate(d))}" data-rel="${esc(d)}">${esc(text)}</time>`;
 
-            const btnTxt = text || `${file.ext} Download`;
-            table.row.add([
-                moment(file.LastModified).format('YYYY-MM-DD HH:mm:ss'),
-                file.project || '',
-                file.store || '',
-                file.server || '',
-                file.version || '',
-                file.buildnumber || '',
-                `<a href="${file.link}" class="btn btn-primary btn-sm" role="button" target="_blank">${btnTxt}</a>`,
-                file.size
-            ]).draw();
+    function compareVersion(a, b) {
+        const pa = String(a || '').split(/[.\-]/).map(Number);
+        const pb = String(b || '').split(/[.\-]/).map(Number);
+        for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+            const d = (pa[i] || 0) - (pb[i] || 0);
+            if (d) return d;
+        }
+        return 0;
+    }
+
+    function downloadButton(file, compact = false) {
+        const ipa = file.ext === '.ipa';
+        const label = ipa ? '설치' : '다운로드';
+        const hint = ipa && !isIOS ? 'iPhone/iPad의 Safari에서 열어야 설치됩니다' : `${file.name} · ${fmtSize(file.Size)}`;
+        return compact
+            ? `<a class="btn btn-icon" href="${esc(file.link)}" title="${esc(label)} — ${esc(hint)}" aria-label="${esc(label)}">${ICON.download}</a>`
+            : `<a class="btn" href="${esc(file.link)}" title="${esc(hint)}">${ICON.download}${label}</a>`;
+    }
+
+    // ---------- latest ----------
+    function renderLatest() {
+
+        const projects = [['Champs', champsApksList], ['Golf', golfApksList]];
+        $('#panel-latest').innerHTML = projects.map(([name, list]) => {
+
+            const servers = [...new Set(list.map((f) => key(f.server)))].sort((a, b) => byOrder(SERVER_ORDER, a) - byOrder(SERVER_ORDER, b));
+            for (const s of SERVER_ORDER) if (!servers.includes(s)) servers.splice(byOrder(SERVER_ORDER, s), 0, s);
+
+            const newest = list.reduce((a, f) => (!a || new Date(f.LastModified) > new Date(a.LastModified) ? f : a), null);
+            const lanes = servers.map((s) => {
+                const builds = list.filter((f) => key(f.server) === s)
+                    .sort((a, b) => byOrder(STORE_ORDER, a.store) - byOrder(STORE_ORDER, b.store) || new Date(b.LastModified) - new Date(a.LastModified));
+                const label = builds[0] ? serverLabel(builds[0].server) : serverLabel(s.charAt(0).toUpperCase() + s.slice(1));
+                return `<section class="lane">
+                    <header class="lane-head"><span class="badge ${esc(s)}">${esc(label)}</span><span class="muted">${builds.length}개</span></header>
+                    ${builds.length ? builds.map(buildCard).join('') : '<p class="lane-empty">빌드 없음</p>'}
+                </section>`;
+            }).join('');
+
+            return `<section class="project">
+                <div class="project-head"><h2>${esc(name)}</h2>${newest ? `<span class="muted">최근 빌드 ${timeTag(newest.LastModified)}</span>` : ''}</div>
+                <div class="lanes">${lanes}</div>
+            </section>`;
+        }).join('');
+    }
+
+    function buildCard(f) {
+
+        const days = Math.floor(ageDays(f.LastModified));
+        const stale = days >= STALE_DAYS;
+        return `<article class="build${stale ? ' stale' : ''}">
+            <div class="build-store">${esc(f.store)} <span class="chip">${esc(f.ext)}</span>${stale ? `<span class="tag" title="${days}일 전 빌드">오래됨</span>` : ''}</div>
+            <div class="build-version">${esc(f.version || '-')}<small>#${esc(f.buildnumber || '-')}</small></div>
+            <div class="build-meta">${timeTag(f.LastModified)} · ${fmtSize(f.Size)}</div>
+            <div class="build-action">${downloadButton(f)}</div>
+        </article>`;
+    }
+
+    // ---------- archive ----------
+    const archive = archiveApksList.map((f) => ({
+        ...f,
+        time: new Date(f.LastModified).getTime(),
+        hay: key([f.name, f.version, f.buildnumber, f.project, f.server, f.store, f.platform, f.servicearea].join(' '))
+    }));
+
+    const state = { q: '', project: '', server: '', platform: '', sort: 'date', dir: -1, limit: PAGE_SIZE };
+    const FILTERS = {
+        project: { all: '전체 프로젝트', order: [] },
+        server: { all: '전체 서버', order: ['Dev', 'Qa', 'Pub'], label: serverLabel },
+        platform: { all: '전체 플랫폼', order: ['Android', 'iOS'] }
+    };
+    const SORTS = {
+        date: (a, b) => a.time - b.time,
+        version: (a, b) => compareVersion(a.version, b.version) || a.time - b.time,
+        size: (a, b) => (a.Size || 0) - (b.Size || 0)
+    };
+
+    function renderFilters() {
+
+        document.querySelectorAll('.seg[data-filter]').forEach((seg) => {
+            const name = seg.dataset.filter;
+            const conf = FILTERS[name];
+            const values = [...new Set(archive.map((f) => f[name]).filter(Boolean))]
+                .sort((a, b) => byOrder(conf.order, a) - byOrder(conf.order, b) || String(a).localeCompare(b));
+            seg.innerHTML = [['', conf.all], ...values.map((v) => [v, conf.label ? conf.label(v) : v])]
+                .map(([v, text]) => `<button type="button" data-value="${esc(v)}" aria-pressed="${state[name] === v}">${esc(text)}</button>`)
+                .join('');
+            seg.addEventListener('click', (e) => {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                state[name] = btn.dataset.value;
+                state.limit = PAGE_SIZE;
+                seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === btn));
+                renderArchive();
+            });
         });
     }
 
-    function activeTab(tabId) {
+    function renderArchive() {
 
-        tabs.forEach((tab) => {
-            $(`#${tab}`).removeClass('active show');
-            $(`#${tab}-tab`).removeClass('active');
+        const terms = key(state.q).split(/\s+/).filter(Boolean);
+        const rows = archive
+            .filter((f) => (!state.project || f.project === state.project)
+                && (!state.server || f.server === state.server)
+                && (!state.platform || f.platform === state.platform)
+                && terms.every((t) => f.hay.includes(t)))
+            .sort((a, b) => SORTS[state.sort](a, b) * state.dir);
+
+        $('#archive-rows').innerHTML = rows.length
+            ? rows.slice(0, state.limit).map(archiveRow).join('')
+            : '<tr><td colspan="8" class="empty">조건에 맞는 빌드가 없습니다.</td></tr>';
+
+        $('#result-count').textContent = rows.length === archive.length ? `총 ${archive.length}개` : `${archive.length}개 중 ${rows.length}개`;
+
+        const rest = rows.length - state.limit;
+        $('#more').hidden = rest <= 0;
+        $('#more button').textContent = `더 보기 (${rest}개 남음)`;
+
+        document.querySelectorAll('th[data-sort]').forEach((th) => {
+            if (th.dataset.sort === state.sort) th.setAttribute('aria-sort', state.dir > 0 ? 'ascending' : 'descending');
+            else th.removeAttribute('aria-sort');
+        });
+    }
+
+    function archiveRow(f) {
+
+        return `<tr>
+            <td class="c-when">${esc(fmtDate(f.LastModified))}<small>${timeTag(f.LastModified)}</small></td>
+            <td class="c-proj">${esc(f.project)}</td>
+            <td class="c-srv"><span class="badge ${esc(key(f.server))}">${esc(serverLabel(f.server))}</span></td>
+            <td class="c-store">${esc(f.store)}<small>${esc(f.platform)}</small></td>
+            <td class="c-ver"><strong>${esc(f.version || '-')}</strong> <span class="muted">#${esc(f.buildnumber || '-')}</span></td>
+            <td class="c-file"><span><span class="chip">${esc(f.ext)}</span><span class="fname" title="${esc(f.name)}">${esc(f.name)}</span></span></td>
+            <td class="c-size num">${fmtSize(f.Size)}</td>
+            <td class="c-dl">${downloadButton(f, true)}</td>
+        </tr>`;
+    }
+
+    // ---------- links ----------
+    function renderLinks() {
+
+        const groups = new Map();
+        bookmark.forEach((b) => {
+            const g = b.group || '기타';
+            if (!groups.has(g)) groups.set(g, []);
+            groups.get(g).push(b);
         });
 
-        tabId = tabId ?? 'pills-bookmark';
-
-        $(`#${tabId}`).addClass('active show');
-        $(`#${tabId}-tab`).addClass('active');
+        const host = (link) => { try { return new URL(link).host; } catch (e) { return ''; } };
+        $('#panel-links').innerHTML = [...groups].map(([g, items]) => `<section class="link-group">
+            <h3>${esc(g)}</h3>
+            <div class="link-grid">${items.map((b) => `<a class="link-card" href="${esc(b.link)}" target="_blank" rel="noopener">
+                <span class="link-name">${esc(b.name)}${ICON.external}</span>
+                <span class="link-desc">${esc(b.desc)}</span>
+                <span class="link-host">${esc(host(b.link))}</span>
+            </a>`).join('')}</div>
+        </section>`).join('');
     }
+
+    // ---------- tabs ----------
+    function selectTab(id, push = true) {
+
+        if (!TABS.includes(id)) id = 'latest';
+        document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === id));
+        document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== `panel-${id}`; });
+        localStorage.setItem('artifact.tab', id);
+        if (push && location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
+    }
+
+    function refreshTimes() {
+
+        document.querySelectorAll('[data-rel]').forEach((el) => { el.textContent = timeAgo(el.dataset.rel); });
+        const updated = new Date(lastUpdated);
+        $('#updated').innerHTML = isNaN(updated) ? esc(lastUpdated) : `${timeTag(lastUpdated, `${timeAgo(updated)} 갱신`)}`;
+    }
+
+    // ---------- init ----------
+    renderLatest();
+    renderFilters();
+    renderArchive();
+    renderLinks();
+    refreshTimes();
+    $('#archive-count').textContent = archive.length;
+
+    document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => selectTab(t.dataset.tab)));
+    window.addEventListener('hashchange', () => selectTab(location.hash.slice(1), false));
+    selectTab(location.hash.slice(1) || localStorage.getItem('artifact.tab') || 'latest', false);
+
+    $('#q').addEventListener('input', (e) => { state.q = e.target.value; state.limit = PAGE_SIZE; renderArchive(); });
+    $('#more button').addEventListener('click', () => { state.limit += PAGE_SIZE; renderArchive(); });
+    document.querySelectorAll('th[data-sort]').forEach((th) => th.addEventListener('click', () => {
+        state.dir = state.sort === th.dataset.sort ? -state.dir : -1;
+        state.sort = th.dataset.sort;
+        renderArchive();
+    }));
+    document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== $('#q')) {
+            e.preventDefault();
+            selectTab('archive');
+            $('#q').focus();
+        }
+    });
+    setInterval(refreshTimes, 60000);
 
 </script>
 
