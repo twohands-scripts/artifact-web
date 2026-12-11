@@ -176,15 +176,17 @@
         <div class="topbar-inner">
             <div class="brand"><img src="img/ci.png" alt="TWOHANDS"><span>Artifacts</span></div>
             <nav class="tabs" role="tablist">
+                <button class="tab" role="tab" id="tab-links" aria-controls="panel-links" data-tab="links">바로가기</button>
                 <button class="tab" role="tab" id="tab-latest" aria-controls="panel-latest" data-tab="latest">최신 빌드</button>
                 <button class="tab" role="tab" id="tab-archive" aria-controls="panel-archive" data-tab="archive">아카이브 <span class="count" id="archive-count"></span></button>
-                <button class="tab" role="tab" id="tab-links" aria-controls="panel-links" data-tab="links">바로가기</button>
             </nav>
             <div class="updated" id="updated"></div>
         </div>
     </header>
 
     <main>
+        <section class="panel" id="panel-links" role="tabpanel" aria-labelledby="tab-links" hidden></section>
+
         <section class="panel" id="panel-latest" role="tabpanel" aria-labelledby="tab-latest" hidden></section>
 
         <section class="panel" id="panel-archive" role="tabpanel" aria-labelledby="tab-archive" hidden>
@@ -218,8 +220,6 @@
             </div>
             <div class="more" id="more" hidden><button type="button"></button></div>
         </section>
-
-        <section class="panel" id="panel-links" role="tabpanel" aria-labelledby="tab-links" hidden></section>
     </main>
 </body>
 
@@ -235,7 +235,8 @@
     const STORE_ORDER = ['PlayStore', 'OneStore', 'AppStore', 'Steam'];
     const STALE_DAYS = 14;
     const PAGE_SIZE = 50;
-    const TABS = ['latest', 'archive', 'links'];
+    const TABS = ['links', 'latest', 'archive'];
+    const DEFAULT_TAB = 'links';
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
     const ICON = {
@@ -433,10 +434,9 @@
     // ---------- tabs ----------
     function selectTab(id, push = true) {
 
-        if (!TABS.includes(id)) id = 'latest';
+        if (!TABS.includes(id)) id = DEFAULT_TAB;
         document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === id));
         document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== `panel-${id}`; });
-        localStorage.setItem('artifact.tab', id);
         if (push && location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
     }
 
@@ -457,7 +457,7 @@
 
     document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => selectTab(t.dataset.tab)));
     window.addEventListener('hashchange', () => selectTab(location.hash.slice(1), false));
-    selectTab(location.hash.slice(1) || localStorage.getItem('artifact.tab') || 'latest', false);
+    selectTab(location.hash.slice(1) || DEFAULT_TAB, false);
 
     $('#q').addEventListener('input', (e) => { state.q = e.target.value; state.limit = PAGE_SIZE; renderArchive(); });
     $('#more button').addEventListener('click', () => { state.limit += PAGE_SIZE; renderArchive(); });

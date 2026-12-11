@@ -94,7 +94,7 @@
 ## 템플릿
 - `template/index.html`: 화면. `{{bookmark}}`, `{{champsApksList}}`, `{{golfApksList}}`, `{{archiveApksList}}`, `{{last-updated}}`(ISO 시각)를 `index.js`가 치환한다. 외부 의존성은 Pretendard 폰트 CSS(jsDelivr)뿐이다.
 - `template/bookmark.js`: 바로가기 목록. `group`이 같은 항목끼리 묶여 처음 나온 순서대로 표시된다. 수정하면 재시작 없이 다음 주기에 반영된다.
-- 주소 뒤에 `#latest`, `#archive`, `#links`를 붙이면 해당 탭이 바로 열린다. 아카이브에서 `/` 키를 누르면 검색창으로 이동한다.
+- 기본 탭은 바로가기다. 주소 뒤에 `#links`, `#latest`, `#archive`를 붙이면 해당 탭이 바로 열린다. 아카이브에서 `/` 키를 누르면 검색창으로 이동한다.
 - 버킷의 `img/ci.png`를 로고로 사용한다. (`js/moment` 는 더 이상 쓰지 않는다)
 
 ## Bucket / 권한 / CORS
